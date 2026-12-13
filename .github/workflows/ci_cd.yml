@@ -197,6 +197,9 @@ jobs:
 
   deploy:
     needs: cleanup  # was: setup-and-test (tests disabled)
+    # Ne déployer que sur un envoi validé dans main, jamais sur une demande
+    # de fusion : une simple proposition ne doit pas partir en production.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: self-hosted
     steps:
       - name: Checkout Repository
