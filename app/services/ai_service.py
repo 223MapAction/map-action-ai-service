@@ -67,6 +67,19 @@ FOURNISSEUR_GEMINI = "gemini"
 FOURNISSEUR_OPENAI_COMPATIBLE = "openai_compatible"
 
 
+def chat_completions_url(api_url: str) -> str:
+    """Adresse complète de l'assistant, que le réglage donne la base
+    (https://api.deepseek.com, http://localhost:11434/v1) ou déjà
+    l'adresse complète (…/chat/completions)."""
+    base_url = (api_url or "").rstrip('/')
+    if base_url.endswith("/chat/completions"):
+        return base_url
+    full_url = f"{base_url}/chat/completions"
+    if "/v1" not in full_url and "deepseek.com" in full_url:
+        full_url = f"{base_url}/v1/chat/completions"
+    return full_url
+
+
 def _requete_gemini(image_base64: str, mime_type: str):
     """Requête au format de l'API Google Gemini (generateContent)."""
     payload = {
@@ -297,10 +310,7 @@ Réponds toujours en Français."""
 
     try:
         # Construction de l'URL complète à partir de la base URL
-        base_url = settings.DEEPSEEK_API_URL.rstrip('/')
-        full_url = f"{base_url}/chat/completions"
-        if "/v1" not in full_url and "deepseek.com" in full_url:
-             full_url = f"{base_url}/v1/chat/completions"
+        full_url = chat_completions_url(settings.DEEPSEEK_API_URL)
 
         response = requests.post(
             full_url,

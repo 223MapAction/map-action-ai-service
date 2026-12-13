@@ -271,7 +271,7 @@ feature; the service still starts.
 | `VISION_PROVIDER` | No | Vision engine that classifies the photo of an incident: `gemini` (default) or `openai_compatible`. See [Vision engine](docs/vision-engine.md). |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | With `VISION_PROVIDER=gemini` | Google Gemini key and model. |
 | `VISION_API_URL`, `VISION_MODEL`, `VISION_API_KEY` | With `VISION_PROVIDER=openai_compatible` | Any OpenAI-compatible endpoint, including a self-hosted open model (Ollama, vLLM). The key is optional. |
-| `DEEPSEEK_API_KEY`, `DEEPSEEK_API_URL`, `DEEPSEEK_MODEL` | For the assistant | Chat model. `DEEPSEEK_API_URL` accepts any OpenAI-compatible chat endpoint, including a self-hosted open model. |
+| `DEEPSEEK_API_KEY`, `DEEPSEEK_API_URL`, `DEEPSEEK_MODEL` | For the assistant | Chat model. `DEEPSEEK_API_URL` is the base URL of any OpenAI-compatible chat server, including a self-hosted open model (for Ollama: `http://host:11434/v1`, with any non-empty key). Without a key, the assistant answers that it is not configured; the rest of the service works. |
 | `SATELLITE_PROVIDER` | No | Source of satellite data: `earthengine` (default), `open` (public open-data archives, no account) or `none`. See [Satellite data source](docs/satellite-source.md). |
 | `GEE_PROJECT_ID`, `GEE_SERVICE_ACCOUNT_FILE` | With `SATELLITE_PROVIDER=earthengine` | Google Earth Engine project and service-account key (default file: `gee-key.json`). Without them, satellite analysis is disabled and a warning is logged. |
 | `COPERNICUS_CLIENT_ID`, `COPERNICUS_CLIENT_SECRET` | No | Copernicus Data Space (Sentinel data). |
