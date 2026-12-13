@@ -1,14 +1,29 @@
 import logging
 import requests
-import ee
 import os
 from typing import Dict, Any, Optional
 from app.config import settings
+from app.services import satellite_open
+
+try:  # Earth Engine est facultatif : le paquet peut être absent.
+    import ee
+except ImportError:  # pragma: no cover - dépend de l'installation
+    ee = None
 
 logger = logging.getLogger(__name__)
 
-# Initialisation de Earth Engine (Service Account ou Default)
+SATELLITE_PROVIDERS = ("earthengine", "open", "none")
+SATELLITE_PROVIDER = settings.SATELLITE_PROVIDER
+if SATELLITE_PROVIDER not in SATELLITE_PROVIDERS:
+    logger.warning("SATELLITE_PROVIDER inconnu (%s) : aucune donnée satellite", SATELLITE_PROVIDER)
+    SATELLITE_PROVIDER = "none"
+
+DEFAULT_SLOPE_PERCENT = 5.0
+
+# Initialisation de Earth Engine (Service Account ou Default), seulement s'il est choisi
 try:
+    if SATELLITE_PROVIDER != "earthengine" or ee is None:
+        raise RuntimeError(f"source satellite « {SATELLITE_PROVIDER} »")
     if os.path.exists(settings.GEE_SERVICE_ACCOUNT_FILE):
         logger.info(f"Initialisation de GEE via le compte de service: {settings.GEE_SERVICE_ACCOUNT_FILE}")
         credentials = ee.ServiceAccountCredentials(
@@ -49,7 +64,20 @@ def get_slope_data(lat: float, lon: float) -> float:
     Récupère l'altitude et calcule une estimation de la pente (slope) via Open-Meteo Elevation API.
     Note: Open-Meteo Elevation donne l'altitude. Pour la pente précise, il faudrait plusieurs points,
     mais on va simuler ou récupérer l'élévation pour ce point.
+
+    Avec SATELLITE_PROVIDER=open, la pente vient du Copernicus DEM (30 m) ;
+    avec "none", c'est la valeur par défaut.
     """
+    if SATELLITE_PROVIDER == "open":
+        try:
+            slope = satellite_open.slope_percent(lat, lon)
+        except Exception as e:
+            logger.warning(f"Pente (source ouverte) indisponible : {e}")
+            slope = None
+        return slope if slope is not None else DEFAULT_SLOPE_PERCENT
+    if SATELLITE_PROVIDER == "none":
+        return DEFAULT_SLOPE_PERCENT
+
     try:
         # Open-Meteo Elevation
         url = f"{settings.OPEN_METEO_ELEVATION_URL}?latitude={lat}&longitude={lon}"
@@ -352,7 +380,12 @@ def get_satellite_analysis(lat: float, lon: float) -> Dict[str, Any]:
         "ndwi": None,
         "land_use": "Inconnu"
     }
-    
+
+    if SATELLITE_PROVIDER == "open":
+        return satellite_open.analyse_point(lat, lon)
+    if SATELLITE_PROVIDER == "none":
+        return result
+
     if not GEE_INITIALIZED:
         logger.warning("get_satellite_analysis appelé mais GEE_INITIALIZED est False. Retour des valeurs nulles.")
         return result

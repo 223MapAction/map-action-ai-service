@@ -6,7 +6,10 @@ import geopandas as gpd
 import requests
 import json
 from datetime import datetime, timedelta
-import ee
+try:  # Earth Engine est facultatif (SATELLITE_PROVIDER)
+    import ee
+except ImportError:  # pragma: no cover - dépend de l'installation
+    ee = None
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd

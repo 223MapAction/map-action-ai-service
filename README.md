@@ -272,7 +272,8 @@ feature; the service still starts.
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | With `VISION_PROVIDER=gemini` | Google Gemini key and model. |
 | `VISION_API_URL`, `VISION_MODEL`, `VISION_API_KEY` | With `VISION_PROVIDER=openai_compatible` | Any OpenAI-compatible endpoint, including a self-hosted open model (Ollama, vLLM). The key is optional. |
 | `DEEPSEEK_API_KEY`, `DEEPSEEK_API_URL`, `DEEPSEEK_MODEL` | For the assistant | Chat model. `DEEPSEEK_API_URL` accepts any OpenAI-compatible chat endpoint, including a self-hosted open model. |
-| `GEE_PROJECT_ID`, `GEE_SERVICE_ACCOUNT_FILE` | For satellite analysis | Google Earth Engine project and service-account key (default file: `gee-key.json`). Without them, satellite analysis is disabled and a warning is logged. |
+| `SATELLITE_PROVIDER` | No | Source of satellite data: `earthengine` (default), `open` (public open-data archives, no account) or `none`. See [Satellite data source](docs/satellite-source.md). |
+| `GEE_PROJECT_ID`, `GEE_SERVICE_ACCOUNT_FILE` | With `SATELLITE_PROVIDER=earthengine` | Google Earth Engine project and service-account key (default file: `gee-key.json`). Without them, satellite analysis is disabled and a warning is logged. |
 | `COPERNICUS_CLIENT_ID`, `COPERNICUS_CLIENT_SECRET` | No | Copernicus Data Space (Sentinel data). |
 | `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_BUCKET` | No | Read and write images in Supabase Storage. |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET_NAME`, `AWS_REGION` | No | Read and write images in Amazon S3. |

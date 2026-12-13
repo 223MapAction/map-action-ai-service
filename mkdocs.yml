@@ -7,6 +7,7 @@ nav:
   - cnn service : cnn.md
   - llm service : llm.md
   - Vision engine : vision-engine.md
+  - Satellite data source : satellite-source.md
   - celery config and tasks : celery.md
   - Pydantic model : models.md
   - contrubition guideline: contribution-guideline.md

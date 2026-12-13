@@ -40,6 +40,26 @@ class Settings:
     GEE_PROJECT_ID = os.getenv("GEE_PROJECT_ID", "votre-id-de-projet")
     GEE_SERVICE_ACCOUNT_FILE = os.getenv("GEE_SERVICE_ACCOUNT_FILE", "gee-key.json")
 
+    # Source des données satellite du moteur d'impact (végétation, eau,
+    # occupation du sol, pente) :
+    # - "earthengine" (défaut) : Google Earth Engine, compte requis ;
+    # - "open" : archives publiques sans compte (Sentinel-2 via un catalogue
+    #   STAC, ESA WorldCover, Copernicus DEM) — voir docs/satellite-source.md ;
+    # - "none" : aucune donnée satellite, valeurs par défaut.
+    SATELLITE_PROVIDER = os.getenv("SATELLITE_PROVIDER", "earthengine").strip().lower()
+    OPEN_STAC_URL = os.getenv("OPEN_STAC_URL", "https://earth-search.aws.element84.com/v1")
+    OPEN_S2_COLLECTION = os.getenv("OPEN_S2_COLLECTION", "sentinel-2-l2a")
+    OPEN_MAX_CLOUD_COVER = float(os.getenv("OPEN_MAX_CLOUD_COVER", "20"))
+    OPEN_LOOKBACK_DAYS = int(os.getenv("OPEN_LOOKBACK_DAYS", "365"))
+    OPEN_WORLDCOVER_URL = os.getenv(
+        "OPEN_WORLDCOVER_URL",
+        "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif",
+    )
+    OPEN_DEM_URL = os.getenv(
+        "OPEN_DEM_URL",
+        "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{lat}_{lon}_DEM/Copernicus_DSM_COG_10_{lat}_{lon}_DEM.tif",
+    )
+
     # Social Vulnerability Weights
     SOCIAL_WEIGHTS = {
         "health_centers": 3.0,
