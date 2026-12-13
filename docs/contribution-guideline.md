@@ -6,7 +6,7 @@ Thank you for considering contributing to Model_deploy! We welcome contributions
 
 ### Reporting Issues
 
-If you encounter any bugs or have suggestions for improvements, please report them by creating an issue in the [GitHub Issues](https://github.com/223MapAction/Model_deploy/issues) section. When reporting an issue, please include:
+If you encounter any bugs or have suggestions for improvements, please report them by creating an issue in the [GitHub Issues](https://github.com/223MapAction/map-action-ai-service/issues) section. When reporting an issue, please include:
 
 -   A clear and descriptive title.
 -   A detailed description of the problem or suggestion.
@@ -35,6 +35,6 @@ Please note that this project is governed by a [Code of Conduct](https://github.
 
 ## Additional Resources
 
--   [Developer Documentation](https://223mapaction.github.io/Model_deploy/)
+-   [Developer Documentation](https://223mapaction.github.io/map-action-ai-service/)
 
 Thank you for your contributions!
