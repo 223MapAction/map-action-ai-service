@@ -60,16 +60,20 @@ def _detect_mime_type(image_url: str) -> str:
         return "image/gif"
     return "image/jpeg"
 
-def _call_gemini_api(image_base64: str, mime_type: str) -> DeepSeekResponse:
-    """
-    Appel interne partagé vers l'API Gemini.
-    Accepte une image en base64 et retourne un DeepSeekResponse validé.
-    """
+PROMPT_UTILISATEUR = "Analyse cet incident et retourne le JSON demandé."
+
+# Fournisseurs du moteur de vision acceptés par VISION_PROVIDER.
+FOURNISSEUR_GEMINI = "gemini"
+FOURNISSEUR_OPENAI_COMPATIBLE = "openai_compatible"
+
+
+def _requete_gemini(image_base64: str, mime_type: str):
+    """Requête au format de l'API Google Gemini (generateContent)."""
     payload = {
         "contents": [
             {
                 "parts": [
-                    {"text": get_system_prompt() + "\n\nAnalyse cet incident et retourne le JSON demandé."},
+                    {"text": get_system_prompt() + "\n\n" + PROMPT_UTILISATEUR},
                     {
                         "inline_data": {
                             "mime_type": mime_type,
@@ -84,8 +88,84 @@ def _call_gemini_api(image_base64: str, mime_type: str) -> DeepSeekResponse:
             "temperature": 0.2
         }
     }
-
     api_url = f"{settings.GEMINI_API_URL}?key={settings.GEMINI_API_KEY}"
+    headers = {"Content-Type": "application/json"}
+
+    def extraire_texte(result: dict) -> str:
+        return result["candidates"][0]["content"]["parts"][0]["text"]
+
+    return api_url, headers, payload, extraire_texte
+
+
+def _requete_openai_compatible(image_base64: str, mime_type: str):
+    """
+    Requête au format Chat Completions d'OpenAI, avec l'image en data URL.
+    Ce format est servi par la plupart des moteurs ouverts hébergés chez soi
+    (Ollama, vLLM, LM Studio, LocalAI) : c'est l'alternative ouverte à Gemini.
+    """
+    payload = {
+        "model": settings.VISION_MODEL,
+        "messages": [
+            {"role": "system", "content": get_system_prompt()},
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": PROMPT_UTILISATEUR},
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:{mime_type};base64,{image_base64}"}
+                    }
+                ]
+            }
+        ],
+        "response_format": {"type": "json_object"},
+        "temperature": 0.2
+    }
+    headers = {"Content-Type": "application/json"}
+    if settings.VISION_API_KEY:
+        headers["Authorization"] = f"Bearer {settings.VISION_API_KEY}"
+
+    def extraire_texte(result: dict) -> str:
+        return result["choices"][0]["message"]["content"]
+
+    return settings.VISION_API_URL, headers, payload, extraire_texte
+
+
+def _extraire_json(texte: str) -> dict:
+    """
+    Lit l'objet JSON renvoyé par le modèle. Certains modèles ouverts entourent
+    le JSON de ```json ... ``` ou d'une phrase : on garde l'objet { ... }.
+    """
+    try:
+        return json.loads(texte)
+    except json.JSONDecodeError:
+        debut, fin = texte.find("{"), texte.rfind("}")
+        if debut == -1 or fin <= debut:
+            raise
+        return json.loads(texte[debut:fin + 1])
+
+
+def _call_vision_api(image_base64: str, mime_type: str) -> DeepSeekResponse:
+    """
+    Appel interne partagé vers le moteur de vision choisi par VISION_PROVIDER.
+    Accepte une image en base64 et retourne un DeepSeekResponse validé.
+    """
+    fournisseur = settings.VISION_PROVIDER
+    if fournisseur == FOURNISSEUR_GEMINI:
+        api_url, headers, payload, extraire_texte = _requete_gemini(image_base64, mime_type)
+        nom_moteur = "Gemini"
+    elif fournisseur == FOURNISSEUR_OPENAI_COMPATIBLE:
+        if not settings.VISION_API_URL or not settings.VISION_MODEL:
+            logger.error("VISION_PROVIDER=openai_compatible exige VISION_API_URL et VISION_MODEL.")
+            return _default_response("Le moteur de vision n'est pas configuré.")
+        api_url, headers, payload, extraire_texte = _requete_openai_compatible(image_base64, mime_type)
+        nom_moteur = f"vision ({settings.VISION_MODEL})"
+    else:
+        logger.error(
+            "VISION_PROVIDER inconnu : %r (valeurs acceptées : %s, %s).",
+            fournisseur, FOURNISSEUR_GEMINI, FOURNISSEUR_OPENAI_COMPATIBLE,
+        )
+        return _default_response("Le moteur de vision n'est pas configuré.")
 
     max_attempts = 3
     base_delay_seconds = 1
@@ -95,7 +175,7 @@ def _call_gemini_api(image_base64: str, mime_type: str) -> DeepSeekResponse:
         for attempt in range(1, max_attempts + 1):
             response = requests.post(
                 api_url,
-                headers={"Content-Type": "application/json"},
+                headers=headers,
                 json=payload,
                 timeout=60
             )
@@ -108,7 +188,8 @@ def _call_gemini_api(image_base64: str, mime_type: str) -> DeepSeekResponse:
                 if attempt < max_attempts:
                     delay = base_delay_seconds * (2 ** (attempt - 1))
                     logger.warning(
-                        "Gemini indisponible (status=%s), retry %s/%s dans %ss",
+                        "Moteur %s indisponible (status=%s), retry %s/%s dans %ss",
+                        nom_moteur,
                         response.status_code,
                         attempt,
                         max_attempts,
@@ -120,11 +201,10 @@ def _call_gemini_api(image_base64: str, mime_type: str) -> DeepSeekResponse:
             response.raise_for_status()
             result = response.json()
 
-            content_str = result["candidates"][0]["content"]["parts"][0]["text"]
-            parsed_data = json.loads(content_str)
+            parsed_data = _extraire_json(extraire_texte(result))
 
             ai_response = DeepSeekResponse(**parsed_data)
-            logger.info(f"Analyse Gemini réussie: {ai_response.macro_category} > {ai_response.sub_category}")
+            logger.info(f"Analyse {nom_moteur} réussie: {ai_response.macro_category} > {ai_response.sub_category}")
             return ai_response
 
         if last_http_error is not None:
@@ -136,7 +216,7 @@ def _call_gemini_api(image_base64: str, mime_type: str) -> DeepSeekResponse:
             error_detail = f" - Body: {_sanitize_error_text(e.response.text)}"
         logger.error(f"Erreur lors de l'appel au Moteur Vision: {_sanitize_error_text(str(e))}{error_detail}")
         return _default_response("Le service d'analyse visuelle est temporairement indisponible.")
-    except (json.JSONDecodeError, KeyError, IndexError) as e:
+    except (json.JSONDecodeError, KeyError, IndexError, TypeError) as e:
         logger.error(f"Erreur de parsing du Moteur Vision: {_sanitize_error_text(str(e))}")
         return _default_response("Le resultat du moteur visuel est invalide. Veuillez reessayer.")
     except Exception as e:
@@ -144,21 +224,28 @@ def _call_gemini_api(image_base64: str, mime_type: str) -> DeepSeekResponse:
         return _default_response("Une erreur technique est survenue pendant l'analyse visuelle.")
 
 
+# Ancien nom, gardé pour compatibilité.
+_call_gemini_api = _call_vision_api
+
+
 def analyze_image_with_gemini(image_url: str) -> DeepSeekResponse:
-    """Analyse une image à partir d'une URL."""
+    """
+    Analyse une image à partir d'une URL, avec le moteur choisi par
+    VISION_PROVIDER (Gemini par défaut, malgré le nom historique).
+    """
     try:
         image_base64 = _download_image_as_base64(image_url)
         mime_type = _detect_mime_type(image_url)
     except Exception as e:
         logger.error(f"Impossible de telecharger l'image {image_url}: {_sanitize_error_text(str(e))}")
         return _default_response("Impossible de recuperer l'image fournie.")
-    return _call_gemini_api(image_base64, mime_type)
+    return _call_vision_api(image_base64, mime_type)
 
 
 def analyze_image_bytes_with_gemini(image_bytes: bytes, mime_type: str = "image/jpeg") -> DeepSeekResponse:
-    """Analyse une image à partir de bytes bruts (upload direct)."""
+    """Analyse une image à partir de bytes bruts (upload direct), avec le moteur choisi par VISION_PROVIDER."""
     image_base64 = base64.b64encode(image_bytes).decode("utf-8")
-    return _call_gemini_api(image_base64, mime_type)
+    return _call_vision_api(image_base64, mime_type)
 
 
 def _default_response(error_msg: str) -> DeepSeekResponse:

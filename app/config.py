@@ -12,6 +12,19 @@ class Settings:
     def GEMINI_API_URL(self):
         return f"https://generativelanguage.googleapis.com/v1beta/models/{self.GEMINI_MODEL}:generateContent"
 
+    # Fournisseur du moteur de vision (analyse des photos d'incident).
+    # - "gemini" (défaut) : API Google Gemini, réglée par GEMINI_*.
+    # - "openai_compatible" : tout serveur qui expose l'API Chat Completions
+    #   d'OpenAI avec des images, y compris un modèle ouvert hébergé chez soi
+    #   (Ollama, vLLM, LM Studio, LocalAI...). Réglé par VISION_*.
+    VISION_PROVIDER = os.getenv("VISION_PROVIDER", "gemini").strip().lower()
+    # Ex. Ollama : http://localhost:11434/v1/chat/completions
+    VISION_API_URL = os.getenv("VISION_API_URL", "")
+    # Facultatif : un serveur local n'en demande généralement pas.
+    VISION_API_KEY = os.getenv("VISION_API_KEY", "")
+    # Ex. qwen2.5vl:7b, gemma3:12b, llava:13b
+    VISION_MODEL = os.getenv("VISION_MODEL", "")
+
     # DeepSeek (Text reasoning - Optional/Future)
     DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "your_deepseek_api_key")
     DEEPSEEK_API_URL = os.getenv("DEEPSEEK_API_URL", "https://api.deepseek.com/chat/completions")

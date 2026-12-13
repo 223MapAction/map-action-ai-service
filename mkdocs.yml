@@ -6,6 +6,7 @@ nav:
   - System Arch: system-arch.md
   - cnn service : cnn.md
   - llm service : llm.md
+  - Vision engine : vision-engine.md
   - celery config and tasks : celery.md
   - Pydantic model : models.md
   - contrubition guideline: contribution-guideline.md

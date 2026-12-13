@@ -268,7 +268,9 @@ feature; the service still starts.
 |---|---|---|
 | `POSTGRES_URL` | Yes | PostgreSQL connection string, e.g. `postgresql://user:password@host:5432/db`. |
 | `REDIS_URL` | Yes | Celery broker. With the local Docker setup: `redis://:<password>@redis:6379/0`, where `<password>` is the `requirepass` value of `config/redis/redis.conf`. |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | For image analysis | Vision model that classifies the photo of an incident. |
+| `VISION_PROVIDER` | No | Vision engine that classifies the photo of an incident: `gemini` (default) or `openai_compatible`. See [Vision engine](docs/vision-engine.md). |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | With `VISION_PROVIDER=gemini` | Google Gemini key and model. |
+| `VISION_API_URL`, `VISION_MODEL`, `VISION_API_KEY` | With `VISION_PROVIDER=openai_compatible` | Any OpenAI-compatible endpoint, including a self-hosted open model (Ollama, vLLM). The key is optional. |
 | `DEEPSEEK_API_KEY`, `DEEPSEEK_API_URL`, `DEEPSEEK_MODEL` | For the assistant | Chat model. `DEEPSEEK_API_URL` accepts any OpenAI-compatible chat endpoint, including a self-hosted open model. |
 | `GEE_PROJECT_ID`, `GEE_SERVICE_ACCOUNT_FILE` | For satellite analysis | Google Earth Engine project and service-account key (default file: `gee-key.json`). Without them, satellite analysis is disabled and a warning is logged. |
 | `COPERNICUS_CLIENT_ID`, `COPERNICUS_CLIENT_SECRET` | No | Copernicus Data Space (Sentinel data). |
