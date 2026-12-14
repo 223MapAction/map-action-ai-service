@@ -12,6 +12,19 @@ class Settings:
     def GEMINI_API_URL(self):
         return f"https://generativelanguage.googleapis.com/v1beta/models/{self.GEMINI_MODEL}:generateContent"
 
+    # Fournisseur du moteur de vision (analyse des photos d'incident).
+    # - "gemini" (défaut) : API Google Gemini, réglée par GEMINI_*.
+    # - "openai_compatible" : tout serveur qui expose l'API Chat Completions
+    #   d'OpenAI avec des images, y compris un modèle ouvert hébergé chez soi
+    #   (Ollama, vLLM, LM Studio, LocalAI...). Réglé par VISION_*.
+    VISION_PROVIDER = os.getenv("VISION_PROVIDER", "gemini").strip().lower()
+    # Ex. Ollama : http://localhost:11434/v1/chat/completions
+    VISION_API_URL = os.getenv("VISION_API_URL", "")
+    # Facultatif : un serveur local n'en demande généralement pas.
+    VISION_API_KEY = os.getenv("VISION_API_KEY", "")
+    # Ex. qwen2.5vl:7b, gemma3:12b, llava:13b
+    VISION_MODEL = os.getenv("VISION_MODEL", "")
+
     # DeepSeek (Text reasoning - Optional/Future)
     DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "your_deepseek_api_key")
     DEEPSEEK_API_URL = os.getenv("DEEPSEEK_API_URL", "https://api.deepseek.com/chat/completions")
@@ -26,6 +39,26 @@ class Settings:
     # Earth Engine
     GEE_PROJECT_ID = os.getenv("GEE_PROJECT_ID", "votre-id-de-projet")
     GEE_SERVICE_ACCOUNT_FILE = os.getenv("GEE_SERVICE_ACCOUNT_FILE", "gee-key.json")
+
+    # Source des données satellite du moteur d'impact (végétation, eau,
+    # occupation du sol, pente) :
+    # - "earthengine" (défaut) : Google Earth Engine, compte requis ;
+    # - "open" : archives publiques sans compte (Sentinel-2 via un catalogue
+    #   STAC, ESA WorldCover, Copernicus DEM) — voir docs/satellite-source.md ;
+    # - "none" : aucune donnée satellite, valeurs par défaut.
+    SATELLITE_PROVIDER = os.getenv("SATELLITE_PROVIDER", "earthengine").strip().lower()
+    OPEN_STAC_URL = os.getenv("OPEN_STAC_URL", "https://earth-search.aws.element84.com/v1")
+    OPEN_S2_COLLECTION = os.getenv("OPEN_S2_COLLECTION", "sentinel-2-l2a")
+    OPEN_MAX_CLOUD_COVER = float(os.getenv("OPEN_MAX_CLOUD_COVER", "20"))
+    OPEN_LOOKBACK_DAYS = int(os.getenv("OPEN_LOOKBACK_DAYS", "365"))
+    OPEN_WORLDCOVER_URL = os.getenv(
+        "OPEN_WORLDCOVER_URL",
+        "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif",
+    )
+    OPEN_DEM_URL = os.getenv(
+        "OPEN_DEM_URL",
+        "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_{lat}_{lon}_DEM/Copernicus_DSM_COG_10_{lat}_{lon}_DEM.tif",
+    )
 
     # Social Vulnerability Weights
     SOCIAL_WEIGHTS = {

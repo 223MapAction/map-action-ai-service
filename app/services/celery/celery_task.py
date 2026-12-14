@@ -5,7 +5,10 @@ from app.services.cnn import predict
 from app.services.llm import get_response
 from app.services.analysis import analyze_vegetation_and_water, analyze_land_cover, generate_ndvi_ndwi_plot, generate_ndvi_heatmap, generate_landcover_plot
 from app.services.llm import generate_satellite_analysis
-import ee
+try:  # Earth Engine est facultatif (SATELLITE_PROVIDER)
+    import ee
+except ImportError:  # pragma: no cover - dépend de l'installation
+    ee = None
 import logging
 import locale
 from datetime import datetime, timedelta
@@ -17,6 +20,9 @@ def initialize_earth_engine():
     If credentials are not available, Earth Engine will be disabled.
     """
     try:
+        if ee is None:
+            logging.warning("Paquet earthengine-api absent : fonctions Earth Engine désactivées.")
+            return
         if 'GEE_SERVICE_ACCOUNT_EMAIL' in os.environ and 'GEE_SERVICE_ACCOUNT_KEY_FILE' in os.environ:
             credentials = ee.ServiceAccountCredentials(
                 email=os.environ['GEE_SERVICE_ACCOUNT_EMAIL'],

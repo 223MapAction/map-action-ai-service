@@ -8,22 +8,23 @@
 
 <h4>Using Docker</h4>
 
-> 1. Clone the Model_deploy repository:
+> 1. Clone the repository:
 >
 > ```console
-> $ git clone https://github.com/223MapAction/Model_deploy.git
+> $ git clone https://github.com/223MapAction/map-action-ai-service.git
 > ```
 >
 > 2. Change to the project directory:
 >
 > ```console
-> $ cd Model_deploy
+> $ cd map-action-ai-service
 > ```
 >
 > 3. Build and start the Docker containers:
 >
 > ```console
-> $ docker-compose -f _cd_pipeline.yaml up --build
+> $ cp .cv_deploy.env.example .cv_deploy.env
+> $ docker compose -f docker-compose.local.yaml up --build
 > ```
 
 ### Usage
@@ -41,5 +42,5 @@
 > Run the test suite using the command below:
 >
 > ```console
-> $ docker-compose -f _ci_pipeline.yml up
+> $ docker compose -f _ci_pipeline.yml up --build
 > ```

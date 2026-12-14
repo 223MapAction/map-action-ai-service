@@ -10,10 +10,10 @@
     <em>FastAPI wrapper for Map Action Model deployment.</em>
 </p>
 <p align="center">
-	<img src="https://img.shields.io/github/license/223MapAction/Model_deploy?style=flat-square&amp;logo=opensourceinitiative&amp;logoColor=white&amp;color=0080ff" alt="License">
-	<img src="https://img.shields.io/github/last-commit/223MapAction/Model_deploy?style=flat-square&amp;logo=git&amp;logoColor=white&amp;color=0080ff" alt="Last Commit">
-	<img src="https://img.shields.io/github/languages/top/223MapAction/Model_deploy?style=flat-square&amp;color=0080ff" alt="Top Language">
-	<img src="https://img.shields.io/github/languages/count/223MapAction/Model_deploy?style=flat-square&amp;color=0080ff" alt="Language Count">
+	<img src="https://img.shields.io/github/license/223MapAction/map-action-ai-service?style=flat-square&amp;logo=opensourceinitiative&amp;logoColor=white&amp;color=0080ff" alt="License">
+	<img src="https://img.shields.io/github/last-commit/223MapAction/map-action-ai-service?style=flat-square&amp;logo=git&amp;logoColor=white&amp;color=0080ff" alt="Last Commit">
+	<img src="https://img.shields.io/github/languages/top/223MapAction/map-action-ai-service?style=flat-square&amp;color=0080ff" alt="Top Language">
+	<img src="https://img.shields.io/github/languages/count/223MapAction/map-action-ai-service?style=flat-square&amp;color=0080ff" alt="Language Count">
 </p>
 <p align="center">
 		<em>Developed with the software and tools below.</em>
@@ -54,8 +54,8 @@
 
 ## Overview
 
-Model_deploy is a versatile open-source project designed for seamless deployment and scalable management of machine learning models. Leveraging FastAPI, Celery, and Transformers, it offers robust features such as asynchronous task management, context building, and image classification. With Dockerized environments, CI/CD pipelines, and PostgreSQL integration, Model_deploy ensures efficient ML deployment with enhanced maintainability and scalability. This project's value proposition lies in simplifying ML model deployment processes while enabling reliable and performance-driven AI applications.
-[Developer Documentation](https://223mapaction.github.io/Model_deploy/)
+map-action-ai-service (formerly Model_deploy) is a versatile open-source project designed for seamless deployment and scalable management of machine learning models. Leveraging FastAPI, Celery, and Transformers, it offers robust features such as asynchronous task management, context building, and image classification. With Dockerized environments, CI/CD pipelines, and PostgreSQL integration, Model_deploy ensures efficient ML deployment with enhanced maintainability and scalability. This project's value proposition lies in simplifying ML model deployment processes while enabling reliable and performance-driven AI applications.
+[Developer Documentation](https://223mapaction.github.io/map-action-ai-service/)
 
 ---
 
@@ -156,12 +156,12 @@ This structure highlights the main components of the Model_deploy project:
 
 | File                                                                                             | Summary                                                                                                                                                                                                                                                                                     |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [requirements.txt](https://github.com/223MapAction/Model_deploy/blob/master/requirements.txt)    | Lists Python package dependencies in requirements.txt for seamless project setup and reproducibility. Key libraries include fastapi, celery, transformers, and uvicorn to support ML deployment. Enhances project scalability and maintainability by managing package versions efficiently. |
-| [Dockerfile.Celery](https://github.com/223MapAction/Model_deploy/blob/master/Dockerfile.Celery)  | Builds a Docker image for Celery worker, leveraging Python 3.10.13, to manage asynchronous tasks in the Model_deploy project. Inherits project dependencies from requirements.txt while ensuring a streamlined environment setup for seamless task execution.                               |
-| [Dockerfile](https://github.com/223MapAction/Model_deploy/blob/master/Dockerfile)                | Enables deploying a Python application using Uvicorn server, handling data processing requests. Utilizes Docker for portability, installs dependencies, and configures the execution environment. Dynamically serves the app on port 8001 in the container.                                 |
-| [Dockerfile.CI](https://github.com/223MapAction/Model_deploy/blob/master/Dockerfile.CI)          | Builds Python environment, installs project dependencies, and runs test coverage using pytest in the CI pipeline for Model_deploy.                                                                                                                                                          |
-| [\_cd_pipeline.yaml](https://github.com/223MapAction/Model_deploy/blob/master/_cd_pipeline.yaml) | Sets up Docker services for a FastAPI app, Redis, and Celery workers with networking configurations in a micro-services environment. Enables communication between services for seamless deployment and scalability.                                                                        |
-| [\_ci_pipeline.yml](https://github.com/223MapAction/Model_deploy/blob/master/_ci_pipeline.yml)   | Automates creation and configuration of a CI service within the Model_deploy repository. Orchestrates building a Docker container for testing purposes based on the specified Dockerfile.CI. Integrates environment variables for seamless deployment.                                      |
+| [requirements.txt](https://github.com/223MapAction/map-action-ai-service/blob/main/requirements.txt)    | Lists Python package dependencies in requirements.txt for seamless project setup and reproducibility. Key libraries include fastapi, celery, transformers, and uvicorn to support ML deployment. Enhances project scalability and maintainability by managing package versions efficiently. |
+| [Dockerfile.Celery](https://github.com/223MapAction/map-action-ai-service/blob/main/Dockerfile.Celery)  | Builds a Docker image for Celery worker, leveraging Python 3.10.13, to manage asynchronous tasks in the Model_deploy project. Inherits project dependencies from requirements.txt while ensuring a streamlined environment setup for seamless task execution.                               |
+| [Dockerfile](https://github.com/223MapAction/map-action-ai-service/blob/main/Dockerfile)                | Enables deploying a Python application using Uvicorn server, handling data processing requests. Utilizes Docker for portability, installs dependencies, and configures the execution environment. Dynamically serves the app on port 8001 in the container.                                 |
+| [Dockerfile.CI](https://github.com/223MapAction/map-action-ai-service/blob/main/Dockerfile.CI)          | Builds Python environment, installs project dependencies, and runs test coverage using pytest in the CI pipeline for Model_deploy.                                                                                                                                                          |
+| [\_cd_pipeline.yaml](https://github.com/223MapAction/map-action-ai-service/blob/main/_cd_pipeline.yaml) | Sets up Docker services for a FastAPI app, Redis, and Celery workers with networking configurations in a micro-services environment. Enables communication between services for seamless deployment and scalability.                                                                        |
+| [\_ci_pipeline.yml](https://github.com/223MapAction/map-action-ai-service/blob/main/_ci_pipeline.yml)   | Automates creation and configuration of a CI service within the Model_deploy repository. Orchestrates building a Docker container for testing purposes based on the specified Dockerfile.CI. Integrates environment variables for seamless deployment.                                      |
 
 </details>
 
@@ -228,49 +228,74 @@ This structure highlights the main components of the Model_deploy project:
 
 ## Getting Started
 
-**System Requirements:**
+This section lets someone unfamiliar with Map Action run the AI service on their own machine.
 
--   **Docker**: Ensure Docker is installed and running on your system.
+### Requirements
+
+-   Docker and Docker Compose.
+-   A PostgreSQL database reachable from Docker (the same database as
+    [`map-action-api`](https://github.com/223MapAction/map-action-api), or any other).
+
+Redis is started by the local Docker setup.
 
 ### Installation
 
-<h4>Using Docker</h4>
+1. Clone the repository:
 
-> 1. Clone the Model_deploy repository:
->
-> ```console
-> $ git clone https://github.com/223MapAction/Model_deploy.git
-> ```
->
-> 2. Change to the project directory:
->
-> ```console
-> $ cd Model_deploy
-> ```
->
-> 3. Build and start the Docker containers:
->
-> ```console
-> $ docker-compose -f _cd_pipeline.yaml up --build
-> ```
+    ```bash
+    git clone https://github.com/223MapAction/map-action-ai-service.git
+    cd map-action-ai-service
+    ```
+
+2. Create the configuration file and fill in the variables you need (table below):
+
+    ```bash
+    cp .cv_deploy.env.example .cv_deploy.env
+    ```
+
+3. Build and start the containers (FastAPI app, Redis, Celery worker):
+
+    ```bash
+    docker compose -f docker-compose.local.yaml up --build
+    ```
+
+### Configuration
+
+All variables go in `.cv_deploy.env`, which is never committed. A missing optional variable disables the matching
+feature; the service still starts.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `POSTGRES_URL` | Yes | PostgreSQL connection string, e.g. `postgresql://user:password@host:5432/db`. |
+| `REDIS_URL` | Yes | Celery broker. With the local Docker setup: `redis://:<password>@redis:6379/0`, where `<password>` is the `requirepass` value of `config/redis/redis.conf`. |
+| `VISION_PROVIDER` | No | Vision engine that classifies the photo of an incident: `gemini` (default) or `openai_compatible`. See [Vision engine](docs/vision-engine.md). |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | With `VISION_PROVIDER=gemini` | Google Gemini key and model. |
+| `VISION_API_URL`, `VISION_MODEL`, `VISION_API_KEY` | With `VISION_PROVIDER=openai_compatible` | Any OpenAI-compatible endpoint, including a self-hosted open model (Ollama, vLLM). The key is optional. |
+| `DEEPSEEK_API_KEY`, `DEEPSEEK_API_URL`, `DEEPSEEK_MODEL` | For the assistant | Chat model. `DEEPSEEK_API_URL` is the base URL of any OpenAI-compatible chat server, including a self-hosted open model (for Ollama: `http://host:11434/v1`, with any non-empty key). Without a key, the assistant answers that it is not configured; the rest of the service works. |
+| `SATELLITE_PROVIDER` | No | Source of satellite data: `earthengine` (default), `open` (public open-data archives, no account) or `none`. See [Satellite data source](docs/satellite-source.md). |
+| `GEE_PROJECT_ID`, `GEE_SERVICE_ACCOUNT_FILE` | With `SATELLITE_PROVIDER=earthengine` | Google Earth Engine project and service-account key (default file: `gee-key.json`). Without them, satellite analysis is disabled and a warning is logged. |
+| `COPERNICUS_CLIENT_ID`, `COPERNICUS_CLIENT_SECRET` | No | Copernicus Data Space (Sentinel data). |
+| `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_BUCKET` | No | Read and write images in Supabase Storage. |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_BUCKET_NAME`, `AWS_REGION` | No | Read and write images in Amazon S3. |
+| `SERVER_URL` | No | Public address of this service, used in generated links. |
+
+Never commit `.cv_deploy.env` or `gee-key.json`.
 
 ### Usage
 
-<h4>Access the Application</h4>
+Once the containers are running:
 
-> Once the containers are up and running, access the application at:
->
-> ```console
-> http://localhost:8001
-> ```
+-   the service answers at `http://localhost:8001`;
+-   the interactive API documentation (OpenAPI) is at `http://localhost:8001/docs`.
+
+To connect it to the API, set `MODEL_DEPLOY_ANALYZE_URL` and `MODEL_DEPLOY_CHAT_URL` in the `.env` of
+[`map-action-api`](https://github.com/223MapAction/map-action-api#setup).
 
 ### Tests
 
-> Run the test suite using the command below:
->
-> ```console
-> $ docker-compose -f _ci_pipeline.yml up
-> ```
+```bash
+docker compose -f _ci_pipeline.yml up --build
+```
 
 ---
 
@@ -278,7 +303,7 @@ This structure highlights the main components of the Model_deploy project:
 
 Contributions are welcome! Here are several ways you can contribute:
 
--   **[Report Issues](https://github.com/223MapAction/map-action-ai-service/issues)**: Submit bugs found or log feature requests for the `Model_deploy` project.
+-   **[Report Issues](https://github.com/223MapAction/map-action-ai-service/issues)**: Submit bugs found or log feature requests for the `map-action-ai-service` project.
 -   **[Submit Pull Requests](https://github.com/223MapAction/map-action-ai-service/pulls)**: Review open PRs, and submit your own PRs.
 -   **[Join the Discussions](https://github.com/223MapAction/map-action-ai-service/discussions)**: Share your insights, provide feedback, or ask questions.
 
@@ -288,8 +313,8 @@ See our [Contribution Guidelines](https://github.com/223MapAction/.github/blob/m
 <summary>Contributor Graph</summary>
 <br>
 <p align="center">
-   <a href="https://github.com{/223MapAction/map-action-ai-service/}graphs/contributors">
-      <img src="https://contrib.rocks/image?repo=223MapAction/Model_deploy">
+   <a href="https://github.com/223MapAction/map-action-ai-service/graphs/contributors">
+      <img src="https://contrib.rocks/image?repo=223MapAction/map-action-ai-service">
    </a>
 </p>
 </details>
@@ -298,7 +323,7 @@ See our [Contribution Guidelines](https://github.com/223MapAction/.github/blob/m
 
 ## License
 
-This project is licensed under the [GNU Affero General Public License v3.0](https://choosealicense.com/licenses/agpl-3.0/). For more details, refer to the [LICENSE](https://choosealicense.com/licenses/agpl-3.0/) file.
+This project is licensed under the [GNU Affero General Public License v3.0](https://choosealicense.com/licenses/agpl-3.0/). For more details, refer to the [LICENSE](LICENSE) file.
 
 ---
 
